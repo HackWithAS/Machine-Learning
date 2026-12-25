@@ -12,18 +12,18 @@ data = {
 # Convert to DataFrame
 df = pd.DataFrame(data)
 
-# In
+# Input features
 X = df[["Size", "Bedrooms"]]
-#out
+# Target price
 y = df["Price"]
 
 # Create model
 model = LinearRegression()
 
-#train
+# Fit the model
 model.fit(X, y)
 
 # Predict price
-prediction = model.predict([[1800, 3]])
+prediction = model.predict(pd.DataFrame({"Size": [1800], "Bedrooms": [3]}))
 
 print("Predicted House Price:", prediction)
