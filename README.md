@@ -20,5 +20,23 @@ Run the offline smoke test for all scripts:
 python check_examples.py
 ```
 
-The linear regression plotting example normally opens a chart. The smoke test
-uses a non-interactive Matplotlib backend so it can run without a desktop.
+The linear regression example normally opens a chart. Run it with
+`python Linear-Regression.py --no-plot` to print the fit without importing
+Matplotlib; the smoke checker uses that mode, so no display or Matplotlib
+font cache is needed.
+
+Run the portability and numeric regression tests:
+
+```sh
+python -m unittest -v test_examples
+```
+
+## Evaluation note
+
+The K-fold example displays **zero-based row indices**, not predictions or
+accuracy scores. In a real evaluation, split first and fit preprocessing
+(such as one-hot encoding or scaling) only on each training fold, often in
+a scikit-learn pipeline. Choose a splitter that matches the dataset
+(e.g., stratified folds for classification or time-aware splits for ordered
+observations). These tiny toy datasets are not evidence of real-world model
+performance.
