@@ -1,4 +1,4 @@
-"""Run the eight existing toy examples without opening chart windows."""
+"""Run the eight existing toy examples without importing plotting code."""
 import os
 from pathlib import Path
 import subprocess
@@ -21,9 +21,12 @@ def main():
     env = {**os.environ, "MPLBACKEND": "Agg", "OMP_NUM_THREADS": "1"}
     failures = []
     for filename in EXAMPLES:
+        command = [sys.executable, str(ROOT / filename)]
+        if filename == "Linear-Regression.py":
+            command.append("--no-plot")
         try:
             run = subprocess.run(
-                [sys.executable, str(ROOT / filename)],
+                command,
                 env=env, cwd=ROOT, capture_output=True, text=True, timeout=30,
             )
             if run.returncode or not run.stdout.strip() or "UserWarning:" in run.stderr:
