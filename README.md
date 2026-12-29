@@ -4,12 +4,21 @@ Eight small, independent examples for exploring regression, classification,
 one-hot encoding, K-fold splitting and clustering. Each script uses an embedded
 toy dataset; the printed predictions are examples, not a model accuracy claim.
 
-Install the tested package versions into a virtual environment and run a
-specific script from this directory:
+## Run locally
+
+Use Python 3.11+ (with wheels compatible with the pinned packages) in an isolated
+environment. From this repository's root, create and activate the environment:
 
 ```sh
 python -m venv .venv
-# Activate the virtual environment for your operating system.
+```
+
+On macOS/Linux: `source .venv/bin/activate`.
+On Windows PowerShell: `.\.venv\Scripts\Activate.ps1`.
+If activation is unavailable, invoke the environment's Python directly instead.
+Install the pinned packages and choose an example:
+
+```sh
 python -m pip install -r requirements.txt
 python House-Price-Prediction.py
 ```
@@ -30,6 +39,23 @@ Run the portability and numeric regression tests:
 ```sh
 python -m unittest -v test_examples
 ```
+
+## Example map
+
+| Script | Demonstration |
+| --- | --- |
+| [Dummy-Variable.py](Dummy-Variable.py) | One-hot encoding of a city column |
+| [House-Price-Prediction.py](House-Price-Prediction.py) | Price regression using size and bedroom count |
+| [KFold.py](KFold.py) | Train/test index splits for ten values |
+| [Linear-Regression.py](Linear-Regression.py) | Slope, intercept and optional fitted-line plot |
+| [Logistics-Regression.py](Logistics-Regression.py) | Binary pass/fail classification from study hours |
+| [Multi-Linear-Regression.py](Multi-Linear-Regression.py) | Toy rainfall regression from temperature and humidity |
+| [Supervised-learning.py](Supervised-learning.py) | Single-feature regression |
+| [Unsupervised-Learning.py](Unsupervised-Learning.py) | Two K-means clusters on six points |
+
+All data is embedded in the examples. No downloads, dataset credentials, or API
+keys are needed at runtime. A productive study sequence is encoding → regression
+→ classification → evaluation → clustering.
 
 ## Evaluation note
 
