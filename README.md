@@ -40,6 +40,11 @@ Run the portability and numeric regression tests:
 python -m unittest -v test_examples
 ```
 
+The unit tests check the meaning of all eight toy examples, including the
+regression predictions, correct one-hot encoding, fold coverage, and whether
+K-means groups the points correctly regardless of cluster label order. They
+validate these examples only, not generalization to real data.
+
 ## Example map
 
 | Script | Demonstration |

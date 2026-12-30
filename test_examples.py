@@ -10,6 +10,8 @@ import types
 import unittest
 from unittest.mock import patch
 
+import numpy as np
+
 import check_examples
 
 ROOT = Path(__file__).resolve().parent
@@ -107,6 +109,62 @@ class KFoldExampleTests(unittest.TestCase):
             self.assertEqual(set(train).union(test), all_indices)
             held_out.extend(test)
         self.assertEqual(sorted(held_out), sorted(all_indices))
+
+
+class ToyExampleSemanticsTests(unittest.TestCase):
+    """Check what the examples demonstrate, not just whether they print."""
+
+    def run_example(self, name):
+        with redirect_stdout(io.StringIO()):
+            return runpy.run_path(str(ROOT / name))
+
+    def test_city_encoding_matches_each_original_row(self):
+        example = self.run_example("Dummy-Variable.py")
+        encoded = example["dummy"]
+        self.assertEqual(set(encoded.columns), {"Chennai", "Delhi", "Mumbai"})
+        self.assertEqual(encoded.astype(int).sum(axis=1).tolist(), [1, 1, 1, 1])
+        self.assertEqual(encoded.idxmax(axis=1).tolist(), example["df"]["City"].tolist())
+
+    def test_house_prediction_matches_toy_least_squares_fit(self):
+        example = self.run_example("House-Price-Prediction.py")
+        # Independently computed least-squares prediction for size 1800,
+        # three bedrooms and the five original prices.
+        self.assertAlmostEqual(float(example["prediction"][0]), 322000.0, places=5)
+        self.assertEqual(example["model"].feature_names_in_.tolist(), ["Size", "Bedrooms"])
+
+    def test_rainfall_prediction_matches_toy_least_squares_fit(self):
+        example = self.run_example("Multi-Linear-Regression.py")
+        self.assertAlmostEqual(float(example["prediction"][0]), 248.03607214428877, places=7)
+        self.assertEqual(
+            example["model"].feature_names_in_.tolist(), ["Temperature", "Humidity"]
+        )
+
+    def test_supervised_prediction_matches_linear_training_relation(self):
+        example = self.run_example("Supervised-learning.py")
+        # The sample pairs follow y = 10*x - 150.
+        self.assertAlmostEqual(float(example["prediction"][0]), 170.0, places=8)
+
+    def test_logistic_regression_separates_low_and_high_study_hours(self):
+        example = self.run_example("Logistics-Regression.py")
+        model = example["model"]
+        self.assertEqual(model.classes_.tolist(), [0, 1])
+        self.assertEqual(model.predict([[1], [5]]).tolist(), [0, 1])
+        prediction = example["prediction"]
+        self.assertEqual(prediction.tolist(), model.predict([[3.5]]).tolist())
+        self.assertLess(model.predict_proba([[1]])[0, 1], model.predict_proba([[5]])[0, 1])
+
+    def test_kmeans_groups_points_independently_of_label_number(self):
+        example = self.run_example("Unsupervised-Learning.py")
+        model = example["kmeans"]
+        labels = model.labels_.tolist()
+        self.assertEqual(len(set(labels[:3])), 1)
+        self.assertEqual(len(set(labels[3:])), 1)
+        self.assertNotEqual(labels[0], labels[3])
+        # Cluster IDs are arbitrary. Match centers by position, not their ID.
+        centers = sorted(model.cluster_centers_.tolist())
+        np.testing.assert_allclose(centers, [[1, 2], [10, 2]])
+        repeated = self.run_example("Unsupervised-Learning.py")["kmeans"]
+        self.assertEqual(repeated.labels_.tolist(), labels)
 
 
 if __name__ == "__main__":
