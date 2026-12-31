@@ -32,7 +32,10 @@ python check_examples.py
 The linear regression example normally opens a chart. Run it with
 `python Linear-Regression.py --no-plot` to print the fit without importing
 Matplotlib; the smoke checker uses that mode, so no display or Matplotlib
-font cache is needed.
+font cache is needed. The smoke checker makes standard Python warnings visible,
+flags reported warning categories (including convergence and runtime warnings),
+and continues through remaining examples after a process launch failure. It
+limits the toy runs to one OpenMP/joblib CPU.
 
 Run the portability and numeric regression tests:
 

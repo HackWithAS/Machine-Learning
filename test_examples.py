@@ -97,6 +97,41 @@ class SmokeCheckTests(unittest.TestCase):
         self.assertIn("6/8 examples passed.", output.getvalue())
 
 
+    def test_checker_detects_sklearn_and_numeric_warning_categories(self):
+        outcomes = [
+            subprocess.CompletedProcess([], 0, stdout="example output",
+                stderr="/synthetic/model.py:12: ConvergenceWarning: synthetic nonconvergence"),
+            subprocess.CompletedProcess([], 0, stdout="example output",
+                stderr="/synthetic/fit.py:3: RuntimeWarning: synthetic invalid value"),
+            *[self.succeeded() for _ in range(6)],
+        ]
+        output = io.StringIO()
+        with patch("check_examples.subprocess.run", side_effect=outcomes) as run:
+            with redirect_stdout(output):
+                self.assertEqual(check_examples.main(), 1)
+        self.assertEqual(run.call_count, 8)
+        self.assertIn("6/8 examples passed.", output.getvalue())
+
+    def test_process_launch_error_does_not_abort_remaining_examples(self):
+        outcomes = [OSError("synthetic launch failure"),
+                    *[self.succeeded() for _ in range(7)]]
+        output = io.StringIO()
+        with patch("check_examples.subprocess.run", side_effect=outcomes) as run:
+            with redirect_stdout(output):
+                self.assertEqual(check_examples.main(), 1)
+        self.assertEqual(run.call_count, 8)
+        self.assertIn("7/8 examples passed.", output.getvalue())
+
+    def test_checker_uses_explicit_warning_visibility_and_small_worker_budget(self):
+        with patch.dict(check_examples.os.environ, {"PYTHONWARNINGS": "ignore"}):
+            with patch("check_examples.subprocess.run", return_value=self.succeeded()) as run:
+                with redirect_stdout(io.StringIO()):
+                    self.assertEqual(check_examples.main(), 0)
+        for call in run.call_args_list:
+            self.assertEqual(call.kwargs["env"]["PYTHONWARNINGS"], "default")
+            self.assertEqual(call.kwargs["env"]["LOKY_MAX_CPU_COUNT"], "1")
+
+
 class KFoldExampleTests(unittest.TestCase):
     def test_each_row_is_held_out_exactly_once(self):
         with redirect_stdout(io.StringIO()):
