@@ -1,5 +1,4 @@
 # Import libraries
-import numpy as np
 import pandas as pd
 from sklearn.linear_model import LinearRegression
 
@@ -25,7 +24,7 @@ model = LinearRegression()
 model.fit(X, y)
 
 # Prediction
-prediction = model.predict([[29, 78]])
+prediction = model.predict(pd.DataFrame({"Temperature": [29], "Humidity": [78]}))
 
 print("Prediction:", prediction)
 
