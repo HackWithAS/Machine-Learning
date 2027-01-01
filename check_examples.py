@@ -18,14 +18,14 @@ EXAMPLES = (
 )
 
 
-# Python's default warning format includes filename, line and category. A
-# convergence or numerical warning is as important as a plain UserWarning.
-WARNING_HEADER = re.compile(r"(?m)^.*:\d+: [A-Za-z_]\w*Warning:")
+# Promote ordinary warnings to errors in each process. Also recognize warning
+# headers printed by an example that explicitly restores a warning filter.
+WARNING_HEADER = re.compile(r"(?m)^.*:\d+: (?:[A-Za-z_]\w*)?Warning:")
 
 
 def main():
     env = {**os.environ, "MPLBACKEND": "Agg", "OMP_NUM_THREADS": "1",
-           "LOKY_MAX_CPU_COUNT": "1", "PYTHONWARNINGS": "default"}
+           "LOKY_MAX_CPU_COUNT": "1", "PYTHONWARNINGS": "error"}
     failures = []
     for filename in EXAMPLES:
         command = [sys.executable, str(ROOT / filename)]
